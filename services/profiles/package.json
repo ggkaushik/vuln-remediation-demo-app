@@ -1,0 +1,13 @@
+{
+  "name": "profiles",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Profiles service (demo; intentionally vulnerable)",
+  "main": "src/server.js",
+  "scripts": { "test": "node --test test/" },
+  "dependencies": {
+    "express": "4.17.1",
+    "lodash": "4.17.15",
+    "minimist": "1.2.0"
+  }
+}
