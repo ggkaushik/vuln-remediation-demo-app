@@ -1,25 +1,34 @@
 """Reports service (demo; intentionally vulnerable). Do not deploy."""
 
 import hashlib
-import pickle
+import json
 
 import yaml
-from flask import Flask, make_response, redirect, request
+from flask import Flask, abort, make_response, redirect, request
 
 app = Flask(__name__)
 
 
 @app.post("/reports/restore")
 def restore():
-    # Saved report state from the client is unpickled directly.
-    state = pickle.loads(request.get_data())
+    # Saved report state is accepted as JSON only; anything else is rejected.
+    try:
+        state = json.loads(request.get_data())
+    except ValueError:
+        abort(400, description="report state must be valid JSON")
     return {"restored": str(type(state).__name__)}
 
 
 @app.post("/reports/template")
 def template():
-    # Report templates are loaded with the full YAML loader.
-    spec = yaml.load(request.get_data(), Loader=yaml.Loader)
+    # Templates are parsed with the safe loader (plain YAML types only) and must
+    # be a mapping or list of sections.
+    try:
+        spec = yaml.safe_load(request.get_data())
+    except yaml.YAMLError:
+        abort(400, description="template must be plain YAML")
+    if spec is not None and not isinstance(spec, (dict, list)):
+        abort(400, description="template must be a mapping or list of sections")
     return {"sections": len(spec or {})}
 
 
