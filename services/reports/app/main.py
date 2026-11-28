@@ -3,7 +3,6 @@
 import hashlib
 import pickle
 
-import requests
 import yaml
 from flask import Flask, make_response, redirect, request
 
@@ -27,6 +26,8 @@ def template():
 @app.get("/reports/fetch")
 def fetch():
     # The service fetches any URL the caller supplies.
+    import requests  # imported here so the unit tests do not need it
+
     reply = requests.get(request.args.get("url", ""))
     return {"status": reply.status_code}
 
